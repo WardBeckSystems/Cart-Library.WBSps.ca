@@ -1,4 +1,4 @@
-/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/*! Copyright (c) 2016 Tony Kuzub. All rights reserved. Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). Distribution and reuse, in part or in any form, is strictly frowned upon; usage and permissions: 1@like.audio */
 /* The cart LIBRARY (LIBRARY.ts): two modules wide; the playlist's red screen and its keys, then two red lists
    (the library folder, the playlist's tracks), each with its keys under it */
 .cl-mod { --rack-units: 2; display: flex; flex-direction: column; }
