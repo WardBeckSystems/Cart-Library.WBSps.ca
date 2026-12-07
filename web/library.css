@@ -1,0 +1,12 @@
+/*! Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved. */
+/* The cart LIBRARY (LIBRARY.ts): two modules wide; the playlist's red screen and its keys, then two red lists
+   (the library folder, the playlist's tracks), each with its keys under it */
+.cl-mod { --rack-units: 2; display: flex; flex-direction: column; }
+.cl-mod .cl-pl { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px; }
+.cl-mod .cl-pl-scr { display: block; width: 100%; max-width: 100%; box-sizing: border-box; aspect-ratio: 16 / 1.6; cursor: pointer; }
+.cl-mod .cl-pl-scr:hover, .cl-mod .cl-pl-scr:focus-visible { outline: 1px solid rgba(255, 59, 47, 0.55); outline-offset: 1px; }
+.cl-mod .cl-list { display: flex; flex-direction: column; gap: 4px; padding: 2px 8px; }
+.cl-mod .cl-list .wbs-keys .wbs-key { font-size: 0.5rem; }
+.cl-mod .cl-pl .wbs-keys .wbs-key { font-size: 0.48rem; }
+/* an empty line keeps the list's height */
+.cl-mod .wbs-sels-dm .cl-blank { height: var(--wbs-row, 22px); pointer-events: none; }

@@ -1,0 +1,21 @@
+# Cart-Library.WBSps.ca
+
+The cart **LIBRARY** manager of the Ward-Beck XTM: first in the CARTS rack (the footer's TONES drop-up), two modules
+wide, every list and name on red dot matrix. It keeps the playlists the [PL400](https://github.com/WardBeckSystems/PL400.WBSps.ca)
+cart players play.
+
+| Group | What it does |
+|---|---|
+| PLAYLIST | The playlist on a red screen (a click: the list of playlists); BACK / NEXT step round them. **SAVE** keeps every playlist (lit while there are changes not kept). **SAVE AS** names a copy on the dot keyboard. **DELETE**, pressed twice, throws the playlist away. |
+| LIBRARY | The files in the library folder, a red line each, the picked one green; ◀ ▶ page; **ADD** puts the picked file at the end of the playlist; **RESCAN** reads the folder again. |
+| TRACKS | The playlist in order, its place before each name: PL400 #1 plays 1-4, #2 5-8 …; ◀ ▶ page; **UP** / **DOWN** move the picked track; **REMOVE** takes it out. |
+
+| File | |
+|---|---|
+| `web/LIBRARY.ts` | the face and its keys (`libraryHtml`, `paintLibrary`, `libraryClick`) |
+| `web/library.css` | its look |
+
+The Audio Tap holds the library and the playlists (`apps/carts`, `/api/carts`): the folder `~/Music/Carts` (or
+`WBS_CARTS_DIR`), the playlists in `carts.json` beside the Tap's log.
+
+Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
