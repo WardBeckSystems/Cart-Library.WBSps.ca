@@ -15,7 +15,16 @@ cart players play.
 | `web/LIBRARY.ts` | the face and its keys (`libraryHtml`, `paintLibrary`, `libraryClick`) |
 | `web/library.css` | its look |
 
-The Audio Tap holds the library and the playlists (`apps/carts`, `/api/carts`): the folder `~/Music/Carts` (or
+The Audio Tap holds the library and the playlists (`rust/`, `/api/carts`): the folder `~/Music/Carts` (or
 `WBS_CARTS_DIR`), the playlists in `carts.json` beside the Tap's log.
+
+## Layout
+
+The face and the engine go together, one repo:
+
+| | |
+|---|---|
+| `web/` | the XTM face, mounted in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) as `Cart-Library.WBSps.ca/` |
+| `rust/` | the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) plugin (crate `wbs-carts`, `/api/carts`), mounted in the Tap as `modules/Cart-Library.WBSps.ca/` and built in its workspace (it plugs into the Tap's `plugin/` contract) |
 
 Copyright (c) 2026 Ward-Beck Systems (Ward-Beck.com - Ward-Beck.ca). All rights reserved.
