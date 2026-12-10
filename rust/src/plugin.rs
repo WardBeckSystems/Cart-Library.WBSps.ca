@@ -30,6 +30,7 @@ impl Plugin for CartsPlugin {
 pub fn plug() {
     wbs_plugin::register(&CartsPlugin);
     wbs_plugin::path::provide(hop);
+    wbs_plugin::params::declare(params());
     std::thread::spawn(|| {
         std::thread::sleep(std::time::Duration::from_secs(3));
         crate::start();
@@ -40,4 +41,42 @@ pub fn plug() {
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let n: usize = flow.strip_prefix("wbs-carts-pl400-")?.parse().ok()?;
     Some(wbs_plugin::path::Hop::new().step(format!("PL400 #{n} cart player: its four carts summed, files off the cart library, stereo 48 kHz")))
+}
+
+/// The CARTS rack's parameters, for the registry (wbs_plugin::params: IS-07, IS-12, the API card, LOGIC): each PL400's
+/// four carts (carts/<n>/<c>/…: PLAYING and LOOP as they are, and the keys that toggle them) and its screw.
+pub fn params() -> Vec<wbs_plugin::params::Param> {
+    use wbs_plugin::params::Param;
+    const M: &str = "carts";
+    const A: &str = "/api/carts";
+    let mut v = Vec::new();
+    for m in 0..crate::MODS {
+        let (p, l) = (format!("carts/{}", m + 1), format!("PL400 {}", m + 1));
+        v.push(Param::action(M, format!("{p}/screw"), format!("{l} · NEXT 4")).write(A, format!(r#"{{"screw": {m}}}"#)));
+        for c in 0..crate::CARTS {
+            let (cp, cl, r) = (format!("{p}/{}", c + 1), format!("{l} CART {}", c + 1), format!("/modules/{m}/carts/{c}"));
+            v.push(Param::boolean(M, format!("{cp}/playing"), format!("{cl} · PLAYING")).read(A, format!("{r}/playing")));
+            v.push(Param::action(M, format!("{cp}/play"), format!("{cl} · PLAY / STOP")).write(A, format!(r#"{{"play": [{m}, {c}]}}"#)).on_air());
+            v.push(Param::boolean(M, format!("{cp}/loop"), format!("{cl} · LOOP")).read(A, format!("{r}/loop")));
+            v.push(Param::action(M, format!("{cp}/loop/toggle"), format!("{cl} · LOOP KEY")).write(A, format!(r#"{{"loop": [{m}, {c}]}}"#)));
+            v.push(Param::text(M, format!("{cp}/track"), format!("{cl} · TRACK")).read(A, format!("{r}/name")));
+        }
+    }
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn every_parameter_reads_a_value_and_its_body_parses() {
+        let st = crate::status();
+        for p in super::params() {
+            if let Some((_, ptr)) = &p.get {
+                assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+            }
+            if p.set.is_some() {
+                p.body(&serde_json::Value::Null).unwrap_or_else(|e| panic!("{e}"));
+            }
+        }
+    }
 }
