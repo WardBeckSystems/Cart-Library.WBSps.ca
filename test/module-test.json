@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "carts", "selectors": {".cl-mod": 1, ".cl-list": 2, ".cl-pl": 1}}
+  ],
+  "rust": {"crates": ["wbs-carts"]},
+  "api": [
+    {"path": "/api/carts", "keys": ["library", "playlists", "tracks", "dirty"]}
+  ]
+}
