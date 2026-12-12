@@ -13,3 +13,6 @@ wbs-mxl.workspace = true
 wbs-plugin.workspace = true
 # every cart file decoded here, pure Rust on Linux / Windows / macOS: WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC, Ogg Vorbis
 symphonia = { version = "0.5", default-features = false, features = ["wav", "aiff", "pcm", "adpcm", "flac", "mp3", "aac", "isomp4", "alac", "ogg", "vorbis"] }
+
+[build-dependencies]
+wbs-plugin-build.workspace = true

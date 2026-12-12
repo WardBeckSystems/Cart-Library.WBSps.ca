@@ -97,9 +97,10 @@ impl State {
     }
 }
 
+static STATE: OnceLock<Mutex<State>> = OnceLock::new();
+
 fn state() -> MutexGuard<'static, State> {
-    static S: OnceLock<Mutex<State>> = OnceLock::new();
-    S.get_or_init(|| Mutex::new(load())).lock().unwrap_or_else(|e| e.into_inner())
+    STATE.get_or_init(|| Mutex::new(load())).lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Decoded files, by library path (only those a cart holds are kept).
@@ -354,6 +355,54 @@ pub fn status() -> Value {
     })
 }
 
+/// The devices the rack made (GET /api/plugins): the library, then PL400 1 … 8. Cheap: the state as it is, under its
+/// lock; before the library is first read (no scan here) every one is listed idle.
+pub fn devices() -> Vec<wbs_plugin::Device> {
+    let running = STARTED.load(Ordering::Acquire);
+    match STATE.get() {
+        Some(m) => devices_of(&m.lock().unwrap_or_else(|e| e.into_inner()), running),
+        None => devices_of(&State::empty(), false),
+    }
+}
+
+impl State {
+    /// No library, one empty playlist (nothing read off the disk).
+    fn empty() -> State {
+        let mut playlists = BTreeMap::new();
+        playlists.insert("CARTS 1".to_string(), Playlist::laid(Vec::new()));
+        State { dir: PathBuf::new(), library: Vec::new(), playlists, current: "CARTS 1".into(), dirty: false, carts: Default::default(), error: String::new() }
+    }
+}
+
+fn devices_of(s: &State, running: bool) -> Vec<wbs_plugin::Device> {
+    use wbs_plugin::Device;
+    let mut v = vec![Device {
+        id: "library".into(),
+        label: "CART LIBRARY".into(),
+        kind: "library".into(),
+        on: running,
+        endpoints: vec!["/api/carts".into()],
+        extra: json!({"dir": s.dir.to_string_lossy(), "tracks": s.library.len(), "playlist": s.current, "playlists": s.playlists.len()}),
+        ..Default::default()
+    }];
+    for m in 0..MODS {
+        let carts = &s.carts[m];
+        let loaded = carts.iter().filter(|c| !c.track.is_empty()).count();
+        let playing: Vec<usize> = (0..CARTS).filter(|&c| carts[c].playing).map(|c| c + 1).collect();
+        v.push(Device {
+            id: format!("pl400-{}", m + 1),
+            label: format!("PL400 {}", m + 1),
+            kind: "player".into(),
+            on: running && !playing.is_empty(),
+            writes: vec![flow_id(m)],
+            endpoints: vec![format!("/api/carts#pl400-{}", m + 1)],
+            extra: json!({"loaded": loaded, "playing": playing, "tracks": carts.iter().map(|c| c.track.clone()).collect::<Vec<_>>()}),
+            ..Default::default()
+        });
+    }
+    v
+}
+
 fn mc(v: &Value) -> Result<(usize, usize), String> {
     let a = v.as_array().filter(|a| a.len() == 2).ok_or("[module, cart]")?;
     let m = a[0].as_u64().ok_or("module")? as usize;
@@ -506,5 +555,15 @@ mod tests {
         assert_eq!(p.track(2, 1), "t10.wav");
         assert_eq!(p.track(2, 2), "");
         assert_eq!(flow_id(7), "wbs-carts-pl400-8");
+    }
+
+    #[test]
+    fn devices_library_and_eight_players() {
+        let d = devices_of(&State::empty(), false);
+        let ids: Vec<&str> = d.iter().map(|x| x.id.as_str()).collect();
+        assert_eq!(ids, ["library", "pl400-1", "pl400-2", "pl400-3", "pl400-4", "pl400-5", "pl400-6", "pl400-7", "pl400-8"]);
+        assert_eq!(d[0].kind, "library");
+        assert_eq!((d[8].kind.as_str(), d[8].writes.clone()), ("player", vec!["wbs-carts-pl400-8".to_string()]));
+        assert_eq!(d[1].extra["loaded"], 0);
     }
 }
