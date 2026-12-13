@@ -47,7 +47,7 @@ pub fn plug() {
     wbs_plugin::register(&CartsPlugin);
     wbs_plugin::path::provide(hop);
     wbs_plugin::params::declare(params());
-    std::thread::spawn(|| {
+    wbs_plugin::spawn_named("carts-start", || {
         std::thread::sleep(std::time::Duration::from_secs(3));
         crate::start();
     });
