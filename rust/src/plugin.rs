@@ -53,12 +53,13 @@ pub fn plug() {
     });
 }
 
-/// Gives the signal path of a PL400 flow (wbs_plugin::path): its carts added into it.
+/// Gives the signal path of a PL400 flow (wbs_plugin::path): its carts added into it. Its origin is the cart library
+/// ("cart: PL400 <n>"), so the signal map (XTM #25) has an edge back to an origin.
 ///
 /// Why: the path view of the XTM explains where each flow comes from.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let n: usize = flow.strip_prefix("wbs-carts-pl400-")?.parse().ok()?;
-    Some(wbs_plugin::path::Hop::new().step(format!("PL400 #{n} cart player: its four carts summed, files off the cart library, stereo 48 kHz")))
+    Some(wbs_plugin::path::Hop::new().origin(format!("cart: PL400 {n}")).step(format!("PL400 #{n} cart player: its four carts summed, files off the cart library, stereo 48 kHz")))
 }
 
 /// Gives the parameters of the CARTS rack for the registry (wbs_plugin::params): for each PL400, its screw and its four
