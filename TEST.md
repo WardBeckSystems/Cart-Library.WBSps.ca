@@ -1,35 +1,45 @@
 # Test: Cart LIBRARY
 
-The cart library manager: the playlists the PL400s play.
+The cart library manager: the playlists that the PL400s play.
 
-## Automated
+## Automated test
 
-From the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a submodule):
+Run this command in the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a
+submodule):
 
 ```sh
 node tools/module-test.mjs Cart-Library.WBSps.ca
 ```
 
-It runs what [test/module-test.json](test/module-test.json) lists:
+The command uses [test/module-test.json](test/module-test.json). It checks these items:
 
-- links: every link in this repo's Markdown and HTML resolves, files tracked by git, `#anchors` on their headings
-- rust: `cargo test` of `wbs-carts` in the Audio Tap's checkout
-- browser: the XTM built and opened headless, TONES → CARTS pressed: `.cl-mod`, `.cl-list`, `.cl-pl`; no part spilling out of a module, no script error
-- api (when the Tap answers on :8467, GET only): `/api/carts` answers 200 JSON with the listed keys
+| Check | What it checks |
+|---|---|
+| Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
+| `cargo test -p wbs-carts` (in the checkout of the Audio Tap) | A playlist puts four tracks on each PL400. The flow ids. The devices list (the library and eight players). Each registry parameter reads a value, and each set body parses. The resampler gives the right length. |
+| The XTM, headless, on TONES → CARTS | One `.cl-mod`, two `.cl-list`, one `.cl-pl`. No part is outside its module. No script error. |
+| `GET /api/carts` (only when the Tap answers on :8467) | Status 200, JSON with the keys `library`, `playlists`, `tracks` and `dirty` |
 
-Exit 0: every part passed or was skipped. A failure says why under the summary table; the screenshot is in the scratch folder.
+Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in
+the scratch folder.
 
-## By hand
+## Test by hand
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Put a few audio files in `~/Music/Carts` (or `WBS_CARTS_DIR`) and open TONES → CARTS.
-2. LIBRARY: RESCAN lists them; pick one and ADD: it goes to the end of the playlist (TRACKS).
-3. TRACKS: pick a track, UP / DOWN move it, REMOVE takes it out; PL400 #1 plays 1-4, #2 5-8.
-4. SAVE lights while there are changes; press it: it goes out. SAVE AS names a copy; DELETE pressed twice removes the playlist.
-5. BACK / NEXT step round the playlists; the PL400s follow.
+1. Put some audio files in `~/Music/Carts` (or `WBS_CARTS_DIR`). Open TONES → CARTS.
+2. LIBRARY: push RESCAN. Make sure that the files show. Pick one and push ADD. Make sure that it goes to the end of
+   the playlist (TRACKS).
+3. TRACKS: pick a track. Make sure that UP / DOWN move it and that REMOVE takes it out. Make sure that PL400 #1 plays
+   tracks 1-4 and #2 plays tracks 5-8.
+4. Make sure that SAVE is on while there are changes. Push it. Make sure that it goes off. Push SAVE AS and name a
+   copy. Push DELETE two times. Make sure that the playlist goes away.
+5. Push BACK / NEXT. Make sure that the playlists change and that the PL400s follow.
+
+Last test by hand: not recorded.
 
 ## Links
 
-[.github/workflows/links.yml](.github/workflows/links.yml) checks every Markdown link on each push, pull request and weekly
-(two at a time; a 429 counts as fine). Outside links from here: add `--external` to the command above.
+[.github/workflows/links.yml](.github/workflows/links.yml) checks each Markdown link on each push, each pull request
+and each week (two at a time; a 429 counts as a pass). To check outside links too, add `--external` to the command
+above.

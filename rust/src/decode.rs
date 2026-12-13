@@ -1,6 +1,8 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! A cart file into 48 kHz stereo (symphonia: WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC, Ogg Vorbis), and its length
-//! without decoding it (the library's list).
+//! Decodes a cart file into 48 kHz stereo (symphonia: WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC, Ogg Vorbis), and reads
+//! its length without a decode (for the list of the library).
+//!
+//! Why a separate file: the codecs are one job, and only this file uses symphonia. Used by: store.rs, player.rs.
 
 use std::fs::File;
 use std::path::Path;
@@ -12,9 +14,10 @@ use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
 use symphonia::core::probe::Hint;
 
-/// The file kinds the library lists.
+/// The file extensions that the library lists. Why: the scan skips other files.
 pub const EXTS: [&str; 10] = ["wav", "wave", "aif", "aiff", "flac", "mp3", "m4a", "aac", "ogg", "oga"];
 
+/// Opens a file and probes its container. Why: `seconds` and `decode` both need the format reader.
 fn open(path: &Path) -> Result<Box<dyn FormatReader>, String> {
     let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mss = MediaSourceStream::new(Box::new(f), Default::default());
@@ -28,7 +31,9 @@ fn open(path: &Path) -> Result<Box<dyn FormatReader>, String> {
     Ok(p.format)
 }
 
-/// The length in seconds, from the container (0 when it does not say).
+/// Gives the length in seconds from the container, or 0 when the container does not give it.
+///
+/// Why: the library lists the length of each file without a full decode.
 pub fn seconds(path: &Path) -> f64 {
     let Ok(fmt) = open(path) else { return 0.0 };
     let Some(t) = fmt.default_track() else { return 0.0 };
@@ -39,7 +44,10 @@ pub fn seconds(path: &Path) -> f64 {
     }
 }
 
-/// The whole file as interleaved stereo f32 at `rate` (mono doubled, more than two channels: the first two).
+/// Decodes the whole file into interleaved stereo f32 at `rate`. Mono goes to both sides. With more than two channels,
+/// it keeps the first two.
+///
+/// Why: a cart plays from memory, so that the write loop never waits for the disk.
 pub fn decode(path: &Path, rate: u32) -> Result<Vec<f32>, String> {
     let mut fmt = open(path)?;
     let track = fmt.tracks().iter().find(|t| t.codec_params.codec != CODEC_TYPE_NULL).ok_or("no audio track")?;
@@ -62,7 +70,7 @@ pub fn decode(path: &Path, rate: u32) -> Result<Vec<f32>, String> {
         }
         let audio = match dec.decode(&pkt) {
             Ok(a) => a,
-            Err(Error::DecodeError(_)) => continue, // a bad packet: skip it
+            Err(Error::DecodeError(_)) => continue, // Skip a bad packet.
             Err(e) => return Err(format!("{}: {e}", path.display())),
         };
         let spec = *audio.spec();
@@ -83,7 +91,9 @@ pub fn decode(path: &Path, rate: u32) -> Result<Vec<f32>, String> {
     Ok(if src_rate == rate { out } else { resample(&out, src_rate, rate) })
 }
 
-/// Linear interpolation from `from` to `to` (interleaved stereo).
+/// Changes the rate of interleaved stereo from `from` to `to`, with linear interpolation.
+///
+/// Why: files at 44.1 kHz and other rates must play at 48 kHz.
 fn resample(x: &[f32], from: u32, to: u32) -> Vec<f32> {
     let n = x.len() / 2;
     if n == 0 {

@@ -1,43 +1,51 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The cart LIBRARY manager, first in the CARTS rack, two modules wide (user, 2026-12-06: "I would like a library
- * module manager", "this handles the save and the playlists all in the dot matrix style"). No model number: none is
- * known, none is shown.
+ * The face of the cart LIBRARY manager: the first module of the CARTS rack, two modules wide (user, 2026-12-06: "I
+ * would like a library module manager", "this handles the save and the playlists all in the dot matrix style"). It
+ * shows no model number, because no model number is known.
  *
- *   PLAYLIST   the playlist the PL400s play, on a red screen (a click: the list of playlists); BACK / NEXT step
- *              round them. SAVE keeps every playlist in the TAP (lit while there are changes not kept); SAVE AS
- *              names a copy on the dot keyboard and plays it; DELETE, pressed twice, throws the playlist away.
- *   LIBRARY    the files in the library folder (~/Music/Carts on the TAP's computer), a red line each, the picked
- *              one green; ◀ ▶ page; ADD puts the picked file at the end of the playlist; RESCAN reads the folder again.
- *   TRACKS     the playlist in order, its place before each name (PL400 #1 plays 1-4, #2 5-8 …); ◀ ▶ page;
- *              UP / DOWN move the picked track; REMOVE takes it out.
+ *   PLAYLIST   The playlist that the PL400s play, on a red screen. A click shows the list of playlists. BACK / NEXT
+ *              step through them. SAVE keeps each playlist in the TAP (on while some changes are not kept). SAVE AS
+ *              names a copy on the dot keyboard and plays it. DELETE, pushed two times, removes the playlist.
+ *   LIBRARY    The files in the library folder (~/Music/Carts on the computer of the TAP), one red line each. The
+ *              picked file is green. ◀ ▶ change the page. ADD puts the picked file at the end of the playlist. RESCAN
+ *              reads the folder again.
+ *   TRACKS     The playlist in order, with its place before each name (PL400 #1 plays 1-4, #2 plays 5-8 …). ◀ ▶
+ *              change the page. UP / DOWN move the picked track. REMOVE takes it out.
+ *
+ * Why a separate file: the face is one module. Used by: src/views/carts-view.ts.
  */
 
-import { carts, nameOf, clock } from '../../PL400.WBSps.ca/web/carts';
+import { carts, nameOf, clock } from '../../src/modules/carts-client';
 import { dotNameSvg, fitDots, setDotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu } from '../../src/views/xtm/lib/dot-select';
 import { openDotKeyboard } from '../../src/views/xtm/lib/dot-keyboard';
 
+/** Escapes text for HTML. */
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** characters a line, lines a page */
+/** The characters in each line, and the lines on each page. Why: the red lists have a fixed size. */
 const COLS = 16;
 const LINES = 7;
 
-/** what this browser has picked and which page it is on */
+/** The picks and the pages of this browser, and the time of the first DELETE push. Why: the TAP does not keep them. */
 const ui = { libPage: 0, plPage: 0, libPick: '', plPick: -1, deleteArmed: 0 };
 
-/** A red line of a list, green when picked (css .wbs-sels-dm): fixed width, a longer name cut to fit. */
+/** Draws one red line of a list, green when picked (css .wbs-sels-dm). It has a fixed width; a longer name is cut to fit. Why: all the lists use it. */
 function line(text: string, attrs: string, on: boolean, title: string): string {
   const t = fitDots(text.toUpperCase(), COLS);
   return `<button type="button" class="wbs-sel${on ? ' active' : ''}" aria-pressed="${on}" ${attrs} title="${esc(title)}"><span class="dm-name" style="--dm-cols:${COLS}"><span class="dm-sr">${esc(text)}</span>`
     + dotNameSvg(t, COLS, 'red').replace('<svg ', '<svg class="dm-r" ') + dotNameSvg(t, COLS, 'green').replace('<svg ', '<svg class="dm-g" ') + '</span></button>';
 }
+/** An empty line. Why: each list shows LINES lines, also when it has fewer items. */
 const blankLine = '<div class="wbs-sel cl-blank" aria-hidden="true"></div>';
 
+/** Gives the number of pages for `n` lines (min. 1). */
 const pages = (n: number) => Math.max(1, Math.ceil(n / LINES));
+/** Draws one key; it is disabled without the TAP. Why: all the groups use it. */
 const key = (label: string, attrs: string, title: string, on = false, enabled = true) =>
   `<button type="button" class="wbs-key${on ? ' active' : ''}" aria-pressed="${on}" ${attrs} title="${esc(title)}"${enabled && carts.online ? '' : ' disabled'}>${label}</button>`;
 
+/** Draws the LIBRARY group: one page of files and its keys. */
 function libraryGrp(): string {
   const lib = carts.s.library;
   ui.libPage = Math.min(ui.libPage, pages(lib.length) - 1);
@@ -51,6 +59,7 @@ function libraryGrp(): string {
     </div>`;
 }
 
+/** Draws the TRACKS group: one page of the playlist and its keys. */
 function tracksGrp(): string {
   const tr = carts.s.tracks;
   ui.plPage = Math.min(ui.plPage, pages(tr.length) - 1);
@@ -68,6 +77,7 @@ function tracksGrp(): string {
     </div>`;
 }
 
+/** Draws the PLAYLIST group: the screen and its keys. DELETE is armed for 3 s after the first push. */
 function playlistGrp(): string {
   const s = carts.s, armed = Date.now() - ui.deleteArmed < 3000;
   return `<div class="wbs-mod-grp cl-pl" data-title="PLAYLIST">
@@ -76,6 +86,7 @@ function playlistGrp(): string {
     </div>`;
 }
 
+/** Draws the whole LIBRARY module. Why: the carts view puts it first in the rack. */
 export function libraryHtml(): string {
   return `<section class="wbs-mod cl-mod" aria-label="Cart library" title="${esc(`The cart library: ${carts.s.dir || 'the TAP\'s ~/Music/Carts'}`)}">
     <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>
@@ -84,7 +95,7 @@ export function libraryHtml(): string {
   </section>`;
 }
 
-/** The playlist's name on its screen: green while a cart plays, red otherwise. */
+/** Updates the playlist name on its screen: green while a cart plays, red when no cart plays. Why: the carts view calls it after each answer of the TAP. */
 export function paintLibrary(root: ParentNode): void {
   const scr = root.querySelector<HTMLElement>('[data-cl-pl-scr]');
   if (!scr) return;
@@ -94,7 +105,7 @@ export function paintLibrary(root: ParentNode): void {
   if (scr.dataset.dm !== look) { scr.dataset.dm = look; setDotName(scr, text, COLS, live ? 'green' : 'red'); }
 }
 
-/** A click in the LIBRARY: true when it was one of its own (then `redraw` has been asked for, if needed). */
+/** Handles a click in the LIBRARY. Gives true when the click was for the LIBRARY (it calls `redraw` when needed). Why: the carts view sends each click here first. */
 export function libraryClick(e: Event, redraw: () => void): boolean {
   const t = e.target as HTMLElement;
   const s = carts.s;

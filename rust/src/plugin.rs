@@ -1,21 +1,29 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The CARTS rack plugs in /api/carts.
+//! Plugs the CARTS rack into the Tap: /api/carts, the devices, the signal path of each PL400 flow, and the
+//! parameters for the registry.
+//!
+//! Why a separate file: the plugin contract of the Tap (`wbs_plugin`) is one job. Used by: lib.rs (`plug`).
 
 use wbs_plugin::reply::loads_obj;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
+/// The CARTS plugin. Why: the Tap host routes /api/carts to it.
 struct CartsPlugin;
 
+/// The routes and devices of the rack. Why: the Tap host calls these for each request.
 impl Plugin for CartsPlugin {
     wbs_plugin::endpoints!();
+    /// The plugin name: "carts".
     fn name(&self) -> &'static str {
         "carts"
     }
 
+    /// The library and the eight PL400s. Why: GET /api/plugins lists them.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
         crate::devices()
     }
 
+    /// Answers GET /api/carts.
     fn get(&self, path: &str, _query: &str) -> Option<RouteResult> {
         match path {
             "/api/carts" => Some(Ok(json_reply(&crate::status()))),
@@ -23,6 +31,7 @@ impl Plugin for CartsPlugin {
         }
     }
 
+    /// Answers POST /api/carts.
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
         match path {
             "/api/carts" => Some(loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v))),
@@ -31,7 +40,9 @@ impl Plugin for CartsPlugin {
     }
 }
 
-/// Plug the cart players into the host: they write once the MXL engine is up.
+/// Plugs the cart players into the host, and starts them 3 s later.
+///
+/// Why: the Tap calls each plugin at the start. The players must wait until the MXL engine is up.
 pub fn plug() {
     wbs_plugin::register(&CartsPlugin);
     wbs_plugin::path::provide(hop);
@@ -42,14 +53,18 @@ pub fn plug() {
     });
 }
 
-/// The signal path of a PL400's flow (wbs_plugin::path): the carts summed into it.
+/// Gives the signal path of a PL400 flow (wbs_plugin::path): its carts added into it.
+///
+/// Why: the path view of the XTM explains where each flow comes from.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     let n: usize = flow.strip_prefix("wbs-carts-pl400-")?.parse().ok()?;
     Some(wbs_plugin::path::Hop::new().step(format!("PL400 #{n} cart player: its four carts summed, files off the cart library, stereo 48 kHz")))
 }
 
-/// The CARTS rack's parameters, for the registry (wbs_plugin::params: IS-07, IS-12, the API card, LOGIC): each PL400's
-/// four carts (carts/<n>/<c>/…: PLAYING and LOOP as they are, and the keys that toggle them) and its screw.
+/// Gives the parameters of the CARTS rack for the registry (wbs_plugin::params): for each PL400, its screw and its four
+/// carts (carts/<n>/<c>/…: PLAYING and LOOP, and the keys that change them).
+///
+/// Why: IS-07, IS-12, the API card and LOGIC read and set the rack through these parameters.
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
     const M: &str = "carts";
