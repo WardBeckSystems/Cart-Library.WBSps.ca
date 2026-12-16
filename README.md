@@ -1,8 +1,8 @@
 # Cart-Library.WBSps.ca: the cart LIBRARY
 
-The cart **LIBRARY** manager of the Ward-Beck XTM, and the CARTS rack engine of the Audio Tap.
+The cart **LIBRARY** manager of the Ward-Beck XTM, and the CARTS bucket engine of the Audio Tap.
 
-- The XTM shows the LIBRARY first in the CARTS rack, two modules wide (**TONES → CARTS**). Each list and name is on
+- The XTM shows the LIBRARY first in the CARTS bucket, two modules wide (**TONES → CARTS**). Each list and name is on
   red dot matrix.
 - It keeps the playlists that the [PL400](https://github.com/WardBeckSystems/PL400.WBSps.ca) cart players play.
 - The Audio Tap holds the library and the playlists, and plays the carts (crate `wbs-carts`, `/api/carts`).
