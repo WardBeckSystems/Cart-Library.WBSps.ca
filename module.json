@@ -7,7 +7,7 @@
       "view": "carts",
       "archive": null,
       "from": "M748",
-      "core": { "repo": "WardBeckSystems/Cart-Library.WBSps.ca", "path": "rust/src", "crate": "wbs-carts" },
+      "core": { "repo": "WardBeckSystems/M748L-Cart-Library.WBSps.ca", "path": "rust/src", "crate": "wbs-carts" },
       "engine": { "plugin": "carts", "device": "library" },
       "io": { "in": "data", "out": "data" },
       "guide": [

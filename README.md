@@ -3,7 +3,7 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M748L Cart Library** | THE CART FILES AND THE PLAYLISTS | [#carts](https://xtm.wbsps.ca/#carts) | new; from [M748](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M748-Memory-Card) | [wbs-carts](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src) |
+| **M748L Cart Library** | THE CART FILES AND THE PLAYLISTS | [#carts](https://xtm.wbsps.ca/#carts) | new; from [M748](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M748-Memory-Card) | [wbs-carts](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 The **M748L** keeps the cart files and the playlists of the Ward-Beck XTM. This repo also holds the engine of the CARTS
@@ -11,7 +11,7 @@ bucket in the Audio Tap.
 
 - The XTM shows the M748L first in the CARTS bucket, two modules wide (**PLAYOUT → CARTS**). Each list and name is on
   red dot matrix.
-- It keeps the playlists that the [PL400](https://github.com/WardBeckSystems/PL400.WBSps.ca) cart players play.
+- It keeps the playlists that the [PL400](https://github.com/WardBeckSystems/PL400-Cart-Player.WBSps.ca) cart players play.
 - The Audio Tap holds the library and the playlists, and plays the carts (crate `wbs-carts`, `/api/carts`).
 - The user asked for it (user, 2026-12-06: "I would like a library module manager", "this handles the save and the
   playlists all in the dot matrix style").
@@ -132,7 +132,7 @@ All of them, with their values now: `GET /api/params`.
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
@@ -147,7 +147,7 @@ Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tre
 | `const CARTS: usize = 4` | The number of carts on each PL400. |
 | `fn flow_id(m: usize) -> String` | Gives the MXL flow id of PL400 `m` (0-based): `wbs-carts-pl400-<m + 1>`. |
 
-Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
