@@ -1,8 +1,7 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The face of the cart LIBRARY manager: the first module of the CARTS rack, two modules wide (user, 2026-12-06: "I
- * would like a library module manager", "this handles the save and the playlists all in the dot matrix style"). It
- * shows no model number, because no model number is known.
+ * The face of the M748L, the cart LIBRARY manager: the first module of the CARTS rack, two modules wide (user, 2026-12-06: "I
+ * would like a library module manager", "this handles the save and the playlists all in the dot matrix style").
  *
  *   PLAYLIST   The playlist that the PL400s play, on a red screen. A click shows the list of playlists. BACK / NEXT
  *              step through them. SAVE keeps each playlist in the TAP (on while some changes are not kept). SAVE AS
@@ -89,7 +88,7 @@ function playlistGrp(): string {
 /** Draws the whole LIBRARY module. Why: the carts view puts it first in the rack. */
 export function libraryHtml(): string {
   return `<section class="wbs-mod cl-mod" aria-label="Cart library" title="${esc(`The cart library: ${carts.s.dir || 'the TAP\'s ~/Music/Carts'}`)}">
-    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>
+    <div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>M748L</span></div>
     ${playlistGrp()}${libraryGrp()}${tracksGrp()}
     <div class="wbs-mod-does">CART LIBRARY</div>
   </section>`;

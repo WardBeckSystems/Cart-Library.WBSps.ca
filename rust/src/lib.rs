@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The CARTS rack of the Tap: the cart library, its playlists and eight PL400 cart players (the XTM's TONES ▸ CARTS).
+//! The CARTS rack of the Tap: the cart library, its playlists and eight PL400 cart players (the XTM's PLAYOUT ▸ CARTS).
 //!
 //! The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
 //! files. playing the button starts it … then stops it. there is a loop button beside it. and it blinks when 10%

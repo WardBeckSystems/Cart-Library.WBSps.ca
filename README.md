@@ -1,8 +1,9 @@
-# Cart-Library.WBSps.ca: the cart LIBRARY
+# M748L Cart Library
 
-The cart **LIBRARY** manager of the Ward-Beck XTM, and the CARTS bucket engine of the Audio Tap.
+The **M748L** keeps the cart files and the playlists of the Ward-Beck XTM. This repo also holds the engine of the CARTS
+bucket in the Audio Tap.
 
-- The XTM shows the LIBRARY first in the CARTS bucket, two modules wide (**TONES → CARTS**). Each list and name is on
+- The XTM shows the M748L first in the CARTS bucket, two modules wide (**PLAYOUT → CARTS**). Each list and name is on
   red dot matrix.
 - It keeps the playlists that the [PL400](https://github.com/WardBeckSystems/PL400.WBSps.ca) cart players play.
 - The Audio Tap holds the library and the playlists, and plays the carts (crate `wbs-carts`, `/api/carts`).
@@ -16,6 +17,32 @@ The cart **LIBRARY** manager of the Ward-Beck XTM, and the CARTS bucket engine o
 | PLAYLIST | The playlist on a red screen. A click shows the list of playlists. BACK / NEXT step through them. **SAVE** keeps each playlist (on while some changes are not kept). **SAVE AS** names a copy on the dot keyboard. **DELETE**, pushed two times in 3 s, removes the playlist. |
 | LIBRARY | The files in the library folder, one red line each. The picked file is green. ◀ ▶ change the page. **ADD** puts the picked file at the end of the playlist. **RESCAN** reads the folder again. |
 | TRACKS | The playlist in order, with its place before each name: PL400 #1 plays 1-4, #2 plays 5-8 … ◀ ▶ change the page. **UP** / **DOWN** move the picked track. **REMOVE** takes it out. |
+
+## How to use
+
+Put your audio files in `~/Music/Carts` on the computer of the Audio Tap. Open **PLAYOUT → CARTS** in the XTM.
+
+- The playlist fills the carts in order. Track 1 goes to the first cart of PL400 #1.
+- **SAVE** is on while the playlist has changes that are not kept. Push it before you stop the Tap.
+- **DELETE** needs two pushes. The last playlist cannot be deleted.
+
+## Build with it
+
+[rust/examples/use_it.rs](rust/examples/use_it.rs) reads a folder and puts its first file on a cart. Run it in the
+checkout of the Audio Tap:
+
+```sh
+WBS_CARTS_DIR=/path/to/audio cargo run -p wbs-carts --example use_it
+```
+
+## Reuse it
+
+- **From another program:** call `/api/carts` of the Audio Tap. The calls are in [API](#api).
+- **In another Tap build:** `wbs_carts::plug()` adds the routes, the devices and the players to the host.
+- **In Rust, without a host:** `status()` gives the state, and `post()` takes the same body as `POST /api/carts`. Only
+  `start()` opens the flows.
+- **The face:** `libraryHtml`, `paintLibrary` and `libraryClick` in [web/LIBRARY.ts](web/LIBRARY.ts) need the shell of the XTM
+  (dot matrix, menus, the client of `/api/carts`).
 
 ## The engine in the Tap
 
@@ -52,6 +79,8 @@ The registry parameters (IS-07, IS-12, the API card, LOGIC): `carts/<n>/screw`, 
 | `rust/src/api.rs` | GET and POST /api/carts, and the devices list |
 | `rust/src/decode.rs` | Decodes a file to 48 kHz stereo, and reads its length |
 | `rust/src/plugin.rs` | Plugs the rack into the Tap: routes, devices, signal path, parameters |
+| `rust/examples/use_it.rs` | A small program that uses the crate |
+| `module.json` | The card of the module: its number, its engine and its guide |
 | `rust/build.rs` | Writes the endpoint catalogue of the plugin |
 | `test/module-test.json` | The view, the selectors, the crate and the API keys that `tools/module-test.mjs` checks |
 

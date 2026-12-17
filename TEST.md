@@ -1,4 +1,4 @@
-# Test: Cart LIBRARY
+# Test: M748L Cart LIBRARY
 
 The cart library manager: the playlists that the PL400s play.
 
@@ -17,7 +17,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 |---|---|
 | Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` goes to a heading. |
 | `cargo test -p wbs-carts` (in the checkout of the Audio Tap) | A playlist puts four tracks on each PL400. The flow ids. The devices list (the library and eight players). Each registry parameter reads a value, and each set body parses. The resampler gives the right length. |
-| The XTM, headless, on TONES → CARTS | One `.cl-mod`, two `.cl-list`, one `.cl-pl`. No part is outside its module. No script error. |
+| The XTM, headless, on PLAYOUT → CARTS | The model number M748L shows. One `.cl-mod`, two `.cl-list`, one `.cl-pl`. No part is outside its module. No script error. |
 | `GET /api/carts` (only when the Tap answers on :8467) | Status 200, JSON with the keys `library`, `playlists`, `tracks` and `dirty` |
 
 Exit 0: each check passed or was skipped. On a failure, the reason is below the summary table. The screenshot is in
@@ -27,7 +27,7 @@ the scratch folder.
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Put some audio files in `~/Music/Carts` (or `WBS_CARTS_DIR`). Open TONES → CARTS.
+1. Put some audio files in `~/Music/Carts` (or `WBS_CARTS_DIR`). Open PLAYOUT → CARTS.
 2. LIBRARY: push RESCAN. Make sure that the files show. Pick one and push ADD. Make sure that it goes to the end of
    the playlist (TRACKS).
 3. TRACKS: pick a track. Make sure that UP / DOWN move it and that REMOVE takes it out. Make sure that PL400 #1 plays

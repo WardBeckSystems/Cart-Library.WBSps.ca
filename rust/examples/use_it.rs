@@ -9,6 +9,6 @@ fn main() -> Result<(), String> {
     let Some(path) = state.pointer("/library/0/path") else { return Err("no audio file in the library".into()) };
     let change = json!({"assign": [0, 0], "track": path}); // the same body as POST /api/carts
     let state = wbs_carts::post(change.as_object().unwrap())?;
-    println!("{} plays {}", wbs_carts::flow_id(0), state["modules"][0]["carts"][0]["name"]);
+    println!("{} plays {}", wbs_carts::flow_id(0), state["modules"][0]["carts"][0]["name"].as_str().unwrap_or("nothing"));
     Ok(())
 }
