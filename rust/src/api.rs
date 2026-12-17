@@ -65,7 +65,7 @@ fn devices_of(s: &State, running: bool) -> Vec<wbs_plugin::Device> {
     use wbs_plugin::Device;
     let mut v = vec![Device {
         id: "library".into(),
-        label: "CART LIBRARY".into(),
+        label: "M748L CART LIBRARY".into(),
         kind: "library".into(),
         on: running,
         endpoints: vec!["/api/carts".into()],
