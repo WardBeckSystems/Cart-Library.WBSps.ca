@@ -1,5 +1,11 @@
 # M748L Cart Library
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **M748L Cart Library** | THE CART FILES AND THE PLAYLISTS | [#carts](https://xtm.wbsps.ca/#carts) | new; from [M748](https://github.com/WardBeckSystems/MODULES.COMMUNICATION.M748-Memory-Card) | [wbs-carts](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src) |
+<!-- /made:top -->
+
 The **M748L** keeps the cart files and the playlists of the Ward-Beck XTM. This repo also holds the engine of the CARTS
 bucket in the Audio Tap.
 
@@ -10,6 +16,45 @@ bucket in the Audio Tap.
 - The user asked for it (user, 2026-12-06: "I would like a library module manager", "this handles the save and the
   playlists all in the dot matrix style").
 
+## Front
+
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the M748L Cart Library" height="560">
+<!-- /made:front -->
+
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: CARTS in the XTM" width="100%">
+<!-- /made:bucket -->
+
+## Its board
+
+<!-- made:board -->
+Hold the model number M748L for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
+## How to use
+
+<!-- made:use -->
+Open the XTM at [#carts](https://xtm.wbsps.ca/#carts). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
+
+1. PUSH RESCAN to read the cart folder.
+2. PICK a file in LIBRARY.
+3. PUSH ADD to put it in TRACKS.
+4. PUSH UP or DOWN to move it.
+5. PUSH SAVE to keep the PLAYLIST.
+6. WATCH SAVE go dark. The playlist is kept.
+<!-- /made:use -->
+
+Put your audio files in `~/Music/Carts` on the computer of the Audio Tap. Open **PLAYOUT → CARTS** in the XTM.
+
+- The playlist fills the carts in order. Track 1 goes to the first cart of PL400 #1.
+- **SAVE** is on while the playlist has changes that are not kept. Push it before you stop the Tap.
+- **DELETE** needs two pushes. The last playlist cannot be deleted.
+
 ## Controls
 
 | Group | What it does |
@@ -18,41 +63,41 @@ bucket in the Audio Tap.
 | LIBRARY | The files in the library folder, one red line each. The picked file is green. ◀ ▶ change the page. **ADD** puts the picked file at the end of the playlist. **RESCAN** reads the folder again. |
 | TRACKS | The playlist in order, with its place before each name: PL400 #1 plays 1-4, #2 plays 5-8 … ◀ ▶ change the page. **UP** / **DOWN** move the picked track. **REMOVE** takes it out. |
 
-## How to use
+## Ins and outs
 
-Put your audio files in `~/Music/Carts` on the computer of the Audio Tap. Open **PLAYOUT → CARTS** in the XTM.
+<!-- made:io -->
+In: data only, no audio; out: data only, no audio.
 
-- The playlist fills the carts in order. Track 1 goes to the first cart of PL400 #1.
-- **SAVE** is on while the playlist has changes that are not kept. Push it before you stop the Tap.
-- **DELETE** needs two pushes. The last playlist cannot be deleted.
-
-## Build with it
-
-[rust/examples/use_it.rs](rust/examples/use_it.rs) reads a folder and puts its first file on a cart. Run it in the
-checkout of the Audio Tap:
-
-```sh
-WBS_CARTS_DIR=/path/to/audio cargo run -p wbs-carts --example use_it
-```
-
-## Reuse it
-
-- **From another program:** call `/api/carts` of the Audio Tap. The calls are in [API](#api).
-- **In another Tap build:** `wbs_carts::plug()` adds the routes, the devices and the players to the host.
-- **In Rust, without a host:** `status()` gives the state, and `post()` takes the same body as `POST /api/carts`. Only
-  `start()` opens the flows.
-- **The face:** `libraryHtml`, `paintLibrary` and `libraryClick` in [web/LIBRARY.ts](web/LIBRARY.ts) need the shell of the XTM
-  (dot matrix, menus, the client of `/api/carts`).
-
-## The engine in the Tap
-
-- The library folder is `~/Music/Carts` (or `WBS_CARTS_DIR`). The Tap reads it at the start and on RESCAN.
-- It plays WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC and Ogg Vorbis (symphonia). It decodes each file into memory at
-  48 kHz stereo when a cart takes it.
-- The playlists are in `carts.json`, next to the log of the Tap. A playlist pick, SAVE, SAVE AS and DELETE write it.
-- Each PL400 is one stereo 48 kHz MXL flow, `wbs-carts-pl400-<n>`: its four carts added together.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `carts/1/screw` is `FireCarts1Screw`.
+<!-- /made:io -->
 
 ## API
+
+<!-- made:api -->
+The Tap answers on `http://localhost:8467`. The answers below are from a Tap with no settings, cut where "…" stands. Send a body with `curl -s localhost:8467/<route> -d '<body>'`.
+
+**`GET /api/carts`**
+
+```json
+{
+  "running": true,
+  "dir": "~/Music/Carts",
+  "library": [],
+  "playlists": ["CARTS 1"],
+  "current": "CARTS 1",
+  "dirty": false,
+  "tracks": [],
+  "modules": [{ "flow": "wbs-carts-pl400-1", "offset": 0, "carts": ["… 4 items"] }, "… 7 more"],
+  "error": ""
+}
+```
+
+**`POST /api/carts`**. The answer is the new state, as `GET` gives it.
+
+```jsonc
+{"screw":0}
+```
+<!-- /made:api -->
 
 ```
 GET  /api/carts  {running, dir, library: [{path, name, secs}], playlists: [name], current, dirty, tracks: [path],
@@ -66,6 +111,154 @@ POST /api/carts  {"play": [m, c]} (start / stop)   {"loop": [m, c]}   {"screw": 
 
 The registry parameters (IS-07, IS-12, the API card, LOGIC): `carts/<n>/screw`, and for each cart
 `carts/<n>/<c>/playing`, `play`, `loop`, `loop/toggle` and `track`.
+
+## Parameters
+
+<!-- made:params -->
+| Path | Label | Kind | Range | Unit | Step |  |
+|---|---|---|---|---|---|---|
+| `carts/<n>/screw`, n = 1 … 8 | PL400 1 · NEXT 4 | action | – | – | – | fire |
+| `carts/<n>/<m>/playing`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · PLAYING | bool | true, false | – | – | get |
+| `carts/<n>/<m>/play`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · PLAY / STOP | action | – | – | – | fire |
+| `carts/<n>/<m>/loop`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · LOOP | bool | true, false | – | – | get |
+| `carts/<n>/<m>/loop/toggle`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · LOOP KEY | action | – | – | – | fire |
+| `carts/<n>/<m>/track`, n = 1 … 8; m = 1 … 4 | PL400 1 CART 1 · TRACK | text | – | – | – | get |
+
+All of them, with their values now: `GET /api/params`.
+<!-- /made:params -->
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### DSP and engine
+
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `fn status() -> Value` | Gives the state for GET /api/carts. |
+| `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
+| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
+| `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
+| `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
+| `const MODS: usize = 8` | The number of PL400s in the bucket. |
+| `const CARTS: usize = 4` | The number of carts on each PL400. |
+| `fn flow_id(m: usize) -> String` | Gives the MXL flow id of PL400 `m` (0-based): `wbs-carts-pl400-<m + 1>`. |
+
+Crate [`wbs-carts`](https://github.com/WardBeckSystems/Cart-Library.WBSps.ca/tree/main/rust/src)
+
+| Public item | What it does |
+|---|---|
+| `fn status() -> Value` | Gives the state for GET /api/carts. |
+| `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
+| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
+| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
+| `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
+| `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
+| `const MODS: usize = 8` | The number of PL400s in the bucket. |
+| `const CARTS: usize = 4` | The number of carts on each PL400. |
+| `fn flow_id(m: usize) -> String` | Gives the MXL flow id of PL400 `m` (0-based): `wbs-carts-pl400-<m + 1>`. |
+
+### Face
+
+| Export | File | What it is |
+|---|---|---|
+| `libraryHtml()` | [web/LIBRARY.ts](web/LIBRARY.ts) | Draws the whole LIBRARY module. |
+| `paintLibrary(root)` | [web/LIBRARY.ts](web/LIBRARY.ts) | Updates the playlist name on its screen: green while a cart plays, red when no cart plays. |
+| `libraryClick(e, redraw)` | [web/LIBRARY.ts](web/LIBRARY.ts) | Handles a click in the LIBRARY. |
+
+`data-*` handles (the code looks for them): `data-cl-add`, `data-cl-delete`, `data-cl-lib`, `data-cl-move`, `data-cl-page`, `data-cl-pl-scr`, `data-cl-remove`, `data-cl-rescan`, `data-cl-save`, `data-cl-save-as`, `data-cl-step`, `data-cl-track`, `data-dm`.
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-cl-none`, `data-title`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+The crate `wbs-carts` is a member of the workspace of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap), where this repo is `modules/Cart-Library.WBSps.ca`. It builds there, not alone. Another crate of the workspace uses it with:
+
+```toml
+[dependencies]
+wbs-carts = { path = "../../Cart-Library.WBSps.ca/rust" }
+```
+
+The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
+
+```rust
+//! Lists the cart files, puts the first one on cart 1 of PL400 #1 and prints that cart. It opens no flow and saves nothing.
+//! Run it: `WBS_CARTS_DIR=/path/to/audio cargo run -p wbs-carts --example use_it`
+use serde_json::json;
+
+fn main() -> Result<(), String> {
+    println!("library: {}", wbs_carts::library_dir().display());
+    let state = wbs_carts::status();
+    let Some(path) = state.pointer("/library/0/path") else { return Err("no audio file in the library".into()) };
+    let change = json!({"assign": [0, 0], "track": path}); // the same body as POST /api/carts
+    let state = wbs_carts::post(change.as_object().unwrap())?;
+    println!("{} plays {}", wbs_carts::flow_id(0), state["modules"][0]["carts"][0]["name"].as_str().unwrap_or("nothing"));
+    Ok(())
+}
+```
+
+Build and test:
+
+```sh
+git clone --recurse-submodules https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+cargo test -p wbs-carts
+cargo run -p wbs-carts --example use_it
+
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
+[rust/examples/use_it.rs](rust/examples/use_it.rs) reads a folder and puts its first file on a cart. Run it in the
+checkout of the Audio Tap:
+
+```sh
+WBS_CARTS_DIR=/path/to/audio cargo run -p wbs-carts --example use_it
+```
+
+## Reuse it
+
+<!-- made:reuse -->
+- **As a Tap plugin**: `wbs-carts` plugs into the Audio Tap. Put it in the dependencies of `host/`; the host finds its `plug()`. Leave it out, and the Tap runs without it.
+- **As a face**: the XTM mounts this repo as `Cart-Library.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/views/carts-view.ts`):
+
+  ```ts
+  import { libraryHtml, paintLibrary, libraryClick } from '../../Cart-Library.WBSps.ca/web/LIBRARY';
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
+
+- **From another program:** call `/api/carts` of the Audio Tap. The calls are in [API](#api).
+- **In another Tap build:** `wbs_carts::plug()` adds the routes, the devices and the players to the host.
+- **In Rust, without a host:** `status()` gives the state, and `post()` takes the same body as `POST /api/carts`. Only
+  `start()` opens the flows.
+- **The face:** `libraryHtml`, `paintLibrary` and `libraryClick` in [web/LIBRARY.ts](web/LIBRARY.ts) need the shell of the XTM
+  (dot matrix, menus, the client of `/api/carts`).
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs Cart-Library.WBSps.ca
+```
+<!-- /made:test -->
+
+## The engine in the Tap
+
+- The library folder is `~/Music/Carts` (or `WBS_CARTS_DIR`). The Tap reads it at the start and on RESCAN.
+- It plays WAV, AIFF, FLAC, MP3, AAC / M4A, ALAC and Ogg Vorbis (symphonia). It decodes each file into memory at
+  48 kHz stereo when a cart takes it.
+- The playlists are in `carts.json`, next to the log of the Tap. A playlist pick, SAVE, SAVE AS and DELETE write it.
+- Each PL400 is one stereo 48 kHz MXL flow, `wbs-carts-pl400-<n>`: its four carts added together.
 
 ## Files
 
@@ -90,8 +283,6 @@ The face uses the client of `/api/carts` (PL400.WBSps.ca `web/carts.ts`) through
 The repo has two clones: the XTM mounts it as `Cart-Library.WBSps.ca/` (for `web/`), and the
 [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) mounts it as
 `modules/Cart-Library.WBSps.ca/` and builds `rust/` in its workspace (the `plugin/` contract of the Tap).
-
-Test procedure and link check: [TEST.md](TEST.md).
 
 ## Licence
 
