@@ -69,7 +69,7 @@ Put your audio files in `~/Music/Carts` on the computer of the Audio Tap. Open *
 <!-- made:io -->
 In: data only, no audio; out: data only, no audio.
 
-Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `carts/1/screw` is `FireCarts1Screw`.
+Control by a protocol: each line of [Parameters](#parameters) has the same path in NMOS IS-12, NMOS IS-07 (a tally), Ember+ and SMPTE ST 2138. By RPC, `carts/1/screw` is `FireCarts1Screw`; by OSC, the address `/carts/1/screw`.
 <!-- /made:io -->
 
 ## API
