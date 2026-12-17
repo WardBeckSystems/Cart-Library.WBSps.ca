@@ -241,12 +241,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn devices_library_and_eight_players() {
+    fn devices_library_and_four_players() {
         let d = devices_of(&State::empty(), false);
         let ids: Vec<&str> = d.iter().map(|x| x.id.as_str()).collect();
-        assert_eq!(ids, ["library", "pl400-1", "pl400-2", "pl400-3", "pl400-4", "pl400-5", "pl400-6", "pl400-7", "pl400-8"]);
+        assert_eq!(ids, ["library", "pl400-1", "pl400-2", "pl400-3", "pl400-4"]);
         assert_eq!(d[0].kind, "library");
-        assert_eq!((d[8].kind.as_str(), d[8].writes.clone()), ("player", vec!["wbs-carts-pl400-8".to_string()]));
+        assert_eq!((d[4].kind.as_str(), d[4].writes.clone()), ("player", vec!["wbs-carts-pl400-4".to_string()]));
         assert_eq!(d[1].extra["loaded"], 0);
     }
 }

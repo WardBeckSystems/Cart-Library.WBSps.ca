@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The CARTS rack of the Tap: the cart library, its playlists and eight PL400 cart players (the XTM's PLAYOUT ▸ CARTS).
+//! The CARTS rack of the Tap: the cart library, its playlists and four PL400 cart players (the XTM's PLAYOUT ▸ CARTS).
 //!
 //! The user asked for it (user, 2026-12-06: "a module called PL400 … 4 buttons with a red selector box for playing
 //! files. playing the button starts it … then stops it. there is a loop button beside it. and it blinks when 10%
@@ -48,8 +48,9 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 pub const SAMPLE_RATE: u32 = 48_000;
 /// SAMPLE_RATE as u64. Why: the sample clock of the write loop counts in u64.
 const SR: u64 = SAMPLE_RATE as u64;
-/// The number of PL400s in the rack.
-pub const MODS: usize = 8;
+/// The number of PL400s in the rack: four, beside the two PL800s of CARTS bucket 1 (user, 2026-12-17: "the last 4
+/// modules to become PL800").
+pub const MODS: usize = 4;
 /// The number of carts on each PL400.
 pub const CARTS: usize = 4;
 

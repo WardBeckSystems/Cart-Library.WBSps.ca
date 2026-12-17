@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The player side of the CARTS rack: loads the tracks into the carts and writes the eight PL400 flows.
+//! The player side of the CARTS rack: loads the tracks into the carts and writes the four PL400 flows.
 //!
 //! Why a separate file: the audio (decode threads and the write loop) is one job, apart from the API and the disk.
 //! Used by: lib.rs (`start`), api.rs (`lay`, `STARTED`).
@@ -82,7 +82,7 @@ pub(crate) fn lay(s: &mut State) {
 /// True after `start` ran. Why: the API reports `running`, and the devices are on only while the rack runs.
 pub(crate) static STARTED: AtomicBool = AtomicBool::new(false);
 
-/// Loads the carts and starts the write loop of the eight PL400 flows. A second call does nothing.
+/// Loads the carts and starts the write loop of the four PL400 flows. A second call does nothing.
 ///
 /// Why: plugin.rs calls it 3 s after the Tap starts, when the MXL engine is up.
 pub fn start() {
@@ -98,7 +98,7 @@ fn now_sample() -> u64 {
     (current_tai_ns() as u128 * SR as u128 / 1_000_000_000) as u64
 }
 
-/// Opens the eight PL400 flows and writes them forever: each pass adds the playing carts of each PL400 into one
+/// Opens the four PL400 flows and writes them forever: each pass adds the playing carts of each PL400 into one
 /// stereo block, then writes it at the TAI position.
 ///
 /// Why: the PL400s are MXL transmitters. The router, the meters and AES67 take their audio from these flows.

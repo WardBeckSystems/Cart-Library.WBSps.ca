@@ -1,6 +1,6 @@
 [package]
 name = "wbs-carts"
-description = "The CARTS rack (the XTM's PLAYOUT ▸ CARTS): the cart library and its playlists, eight PL400 four-cart players over stereo MXL flows"
+description = "The CARTS rack (the XTM's PLAYOUT ▸ CARTS): the cart library and its playlists, four PL400 four-cart players over stereo MXL flows"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true

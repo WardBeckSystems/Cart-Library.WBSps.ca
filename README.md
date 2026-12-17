@@ -140,7 +140,7 @@ Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.
 | `fn status() -> Value` | Gives the state for GET /api/carts. |
 | `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
 | `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
-| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn start()` | Loads the carts and starts the write loop of the four PL400 flows. |
 | `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
 | `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
 | `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
@@ -155,7 +155,7 @@ Crate [`wbs-carts`](https://github.com/WardBeckSystems/M748L-Cart-Library.WBSps.
 | `fn status() -> Value` | Gives the state for GET /api/carts. |
 | `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices of the bucket (GET /api/plugins): the library, then PL400 1 … 8. |
 | `fn post(d: &Map<String, Value>) -> Result<Value, String>` | Does one POST /api/carts: each key of the body that it knows, in a fixed order. |
-| `fn start()` | Loads the carts and starts the write loop of the eight PL400 flows. |
+| `fn start()` | Loads the carts and starts the write loop of the four PL400 flows. |
 | `fn plug()` | Plugs the cart players into the host, and starts them 3 s later. |
 | `fn library_dir() -> PathBuf` | Gives the library folder: WBS_CARTS_DIR, else ~/Music/Carts. |
 | `const SAMPLE_RATE: u32 = 48_000` | The sample rate of the PL400 flows, Hz. |
@@ -269,7 +269,7 @@ node tools/module-test.mjs Cart-Library.WBSps.ca
 | `web/library.css` | The look of the face |
 | `rust/src/lib.rs` | The crate root: the shared state (playlists, carts, library), the constants and `flow_id` |
 | `rust/src/store.rs` | The disk: the library folder and its scan, carts.json (load and save) |
-| `rust/src/player.rs` | The audio: loads the tracks into the carts (decode threads, cache) and writes the eight PL400 flows |
+| `rust/src/player.rs` | The audio: loads the tracks into the carts (decode threads, cache) and writes the four PL400 flows |
 | `rust/src/api.rs` | GET and POST /api/carts, and the devices list |
 | `rust/src/decode.rs` | Decodes a file to 48 kHz stereo, and reads its length |
 | `rust/src/plugin.rs` | Plugs the rack into the Tap: routes, devices, signal path, parameters |

@@ -18,7 +18,7 @@ impl Plugin for CartsPlugin {
         "carts"
     }
 
-    /// The library and the eight PL400s. Why: GET /api/plugins lists them.
+    /// The library and the four PL400s. Why: GET /api/plugins lists them.
     fn devices(&self) -> Vec<wbs_plugin::Device> {
         crate::devices()
     }
