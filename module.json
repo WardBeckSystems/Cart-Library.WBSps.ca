@@ -11,7 +11,8 @@
       "engine": { "plugin": "carts", "device": "library" },
       "io": { "in": "data", "out": "data" },
       "guide": [
-        "PUSH RESCAN to read the cart folder.",
+        "SET sound files in your folder Music/Carts.",
+        "PUSH RESCAN to read that folder.",
         "PICK a file in LIBRARY.",
         "PUSH ADD to put it in TRACKS.",
         "PUSH UP or DOWN to move it.",
